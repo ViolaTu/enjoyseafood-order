@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>生鮮冷凍食品訂購單</title>
+  <title>企業生鮮冷凍訂購單</title>
   <style>
     /* ----------------------------------------------------
        基本設定 & 變數 (適老化：大字體、高對比)
@@ -550,6 +550,18 @@
       white-space: pre-wrap;
     }
 
+    .order-success-reminder {
+      background-color: var(--primary-color);
+      color: var(--on-primary);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
     .line-share-friend-section {
       margin-bottom: 16px;
       padding-bottom: 16px;
@@ -592,7 +604,7 @@
   <!-- 頂部導覽區 (Header & 分類大 Tabs) -->
   <header class="top-header-container">
     <div class="header-title">
-      生鮮 · 冷凍食品 訂購單
+      企業生鮮冷凍訂購單
       <div class="header-contact-info">
         <div>訂購電話：<b>0955-645-761 / 0909-547-528</b></div>
         <div>LINE：<b>@gym9092x</b></div>
@@ -696,6 +708,10 @@
       <div class="modal-header">
         <div class="modal-title">傳送訂單給我們</div>
         <button class="btn-close" onclick="closeLineShareModal()">&times;</button>
+      </div>
+
+      <div class="order-success-reminder" id="orderSuccessReminder" style="display:none;">
+        🔔 記得傳送訂單資訊至現鮮LINE@帳號，並跟專人確認出貨喔！
       </div>
 
       <div class="line-share-friend-section">
@@ -1163,8 +1179,15 @@
       return `ORD-${y}${m}${d}-${rand}`;
     }
 
-    function handleFormSubmit(event) {
+    async function handleFormSubmit(event) {
       event.preventDefault();
+
+      const submitBtn = event.target.querySelector('button[type="submit"]');
+      const submitBtnOriginalText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "處理中，請稍候...";
+      }
 
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
@@ -1216,9 +1239,10 @@
       const encodedMsg = encodeURIComponent(msg);
       const lineUrl = `https://line.me/R/msg/text/?${encodedMsg}`;
 
-      // 同步將訂單寫入 Google Sheets（背景執行、不等待也不阻擋 LINE 傳送流程；
-      // 即使尚未部署後端 doPost 或寫入失敗，顧客仍可正常透過 LINE 送出訂單）
-      submitOrderToBackend({
+      // 將訂單寫入 Google Sheets，並等待結果以決定是否顯示「記得傳送 LINE」提醒；
+      // 即使尚未部署後端 doPost 或寫入失敗，顧客仍可正常透過 LINE 送出訂單
+      // （只是不會看到成功提醒彈窗）
+      const backendResult = await submitOrderToBackend({
         orderId,
         orderTime,
         name,
@@ -1238,27 +1262,37 @@
         note
       });
 
-      // 關閉填寫資料 Modal，改為顯示「傳送至 LINE」步驟
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitBtnOriginalText;
+      }
+
+      // 關閉填寫資料 Modal，進入「傳送至 LINE」步驟；
+      // 後端成功建立訂單時，會在此步驟顯著提醒記得傳送 LINE 給我們
       closeOrderModal();
-      showLineShareModal(msg, lineUrl);
+      showLineShareModal(msg, lineUrl, !!(backendResult && backendResult.success));
     }
 
-    // 將訂單資料以 POST 方式寫入 Google Apps Script 後端（背景執行，失敗不影響 LINE 傳送）。
+    // 將訂單資料以 POST 方式寫入 Google Apps Script 後端。
     // 注意：Content-Type 刻意使用 text/plain，避免瀏覽器對 Apps Script 發出
     // CORS 預檢 (preflight OPTIONS) 請求而失敗；後端 doPost(e) 仍會將
     // e.postData.contents 當作 JSON 字串解析。
     async function submitOrderToBackend(orderPayload) {
       const placeholder = "YOUR_GOOGLE_APPS_SCRIPT_URL";
-      if (!API_URL || API_URL === placeholder) return;
+      if (!API_URL || API_URL === placeholder) return { success: false };
 
       try {
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(orderPayload)
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        return data && data.success ? data : { success: false };
       } catch (err) {
         console.error("訂單寫入後端資料庫失敗（不影響 LINE 傳送）：", err);
+        return { success: false, error: String(err.message || err) };
       }
     }
 
@@ -1266,13 +1300,19 @@
     // 說明：line.me/R/msg/text/ 屬於外部網址轉導，瀏覽器端 JS 無法偵測其伺服器是否回傳
     // 400 等錯誤（例如網址過長、來源頁面不受信任等），因此不論自動開啟是否成功，
     // 都同時提供文字內容供人工複製貼上，確保訂單一定能夠送達。
-    function showLineShareModal(msg, lineUrl) {
+    // showReminder：後端成功建立訂單時傳入 true，會在按鈕上方顯著提醒記得傳送 LINE 給我們。
+    function showLineShareModal(msg, lineUrl, showReminder) {
       const textarea = document.getElementById("lineShareText");
       if (textarea) textarea.value = msg;
 
       const openBtn = document.getElementById("btnOpenLine");
       if (openBtn) {
         openBtn.onclick = () => window.open(lineUrl, "_blank", "noopener");
+      }
+
+      const reminderEl = document.getElementById("orderSuccessReminder");
+      if (reminderEl) {
+        reminderEl.style.display = showReminder ? "block" : "none";
       }
 
       document.getElementById("lineShareModal").classList.add("active");
