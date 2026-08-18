@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>生鮮冷凍食品訂購單</title>
   <style>
-    /* ----------------------------------------------------
-       基本設定 & 變數 (適老化：大字體、高對比)
-    ---------------------------------------------------- */
     :root {
       --primary-color: #D1E9E9;      /* 主色調：莫蘭迪青 */
       --primary-dark: #A8D1D1;       /* 懸停/加深色 */
@@ -34,15 +31,13 @@
     body {
       background-color: var(--page-bg);
       color: var(--text-main);
-      padding-top: 210px; /* 為頂部固定 Header 留空間，JS 會依實際高度動態校正 */
+      padding-top: 210px; /* 為頂部固定 Header 留空間 */
       padding-bottom: 90px;  /* 為底部固定購物車留空間 */
-      font-size: 18px;       /* 基礎字體加大 */
+      font-size: 18px;       
       line-height: 1.5;
     }
 
-    /* ----------------------------------------------------
-       1. 頂部大分頁導覽列 (Tabs & Header)
-    ---------------------------------------------------- */
+    /* 1. 頂部大分頁導覽列 */
     .top-header-container {
       position: fixed;
       top: 0;
@@ -101,7 +96,6 @@
     .data-status.is-live { color: var(--status-live); }
     .data-status.is-fallback { color: var(--status-fallback); }
 
-    /* 滾動頁籤列 */
     .tab-nav {
       display: flex;
       justify-content: center;
@@ -112,9 +106,7 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .tab-nav::-webkit-scrollbar {
-      display: none; /* 隱藏滾動條 */
-    }
+    .tab-nav::-webkit-scrollbar { display: none; }
 
     .tab-btn {
       flex: 0 0 auto;
@@ -135,9 +127,7 @@
       border-bottom: 4px solid var(--primary-dark);
     }
 
-    /* ----------------------------------------------------
-       2. 商品列表區塊 (適老化設計)
-    ---------------------------------------------------- */
+    /* 2. 商品列表區塊 */
     .container {
       max-width: 800px;
       margin: 0 auto;
@@ -184,11 +174,7 @@
       box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     }
 
-    /* 商品資訊與按鈕緊貼，避免橫向拉太遠 */
-    .product-info {
-      flex: 1;
-      min-width: 0; /* 防止文字溢出 */
-    }
+    .product-info { flex: 1; min-width: 0; }
 
     .product-name {
       font-size: 17px;
@@ -211,7 +197,6 @@
       margin-top: 4px;
     }
 
-    /* 數量操作按鈕 (大觸控區) */
     .quantity-control {
       display: flex;
       align-items: center;
@@ -253,9 +238,7 @@
       color: var(--text-main);
     }
 
-    /* ----------------------------------------------------
-       3. 底部固定購物車列
-    ---------------------------------------------------- */
+    /* 3. 底部固定購物車列 */
     .cart-bar {
       position: fixed;
       bottom: 0;
@@ -273,21 +256,9 @@
       z-index: 99;
     }
 
-    .cart-summary {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .cart-count {
-      font-size: 16px;
-      color: var(--text-muted);
-    }
-
-    .cart-total {
-      font-size: 22px;
-      font-weight: bold;
-      color: var(--accent-price);
-    }
+    .cart-summary { display: flex; flex-direction: column; }
+    .cart-count { font-size: 16px; color: var(--text-muted); }
+    .cart-total { font-size: 22px; font-weight: bold; color: var(--accent-price); }
 
     .btn-checkout {
       background-color: var(--primary-color);
@@ -302,10 +273,7 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.15);
     }
 
-    .btn-checkout:active {
-      background-color: var(--primary-dark);
-    }
-
+    .btn-checkout:active { background-color: var(--primary-dark); }
     .btn-checkout:disabled {
       background-color: #E2E8F0;
       color: #A0AEC0;
@@ -313,15 +281,10 @@
       cursor: not-allowed;
     }
 
-    /* ----------------------------------------------------
-       4. 填寫資料對話框 (Modal)
-    ---------------------------------------------------- */
+    /* 4. 彈窗通用樣式 */
     .modal-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      top: 0; left: 0; right: 0; bottom: 0;
       background-color: rgba(0,0,0,0.6);
       display: none;
       align-items: center;
@@ -330,9 +293,7 @@
       padding: 15px;
     }
 
-    .modal-overlay.active {
-      display: flex;
-    }
+    .modal-overlay.active { display: flex; }
 
     .modal-card {
       background-color: #FFFFFF;
@@ -354,37 +315,12 @@
       margin-bottom: 20px;
     }
 
-    .modal-title {
-      font-size: 22px;
-      font-weight: bold;
-      color: var(--text-main);
-    }
+    .modal-title { font-size: 22px; font-weight: bold; color: var(--text-main); }
+    .btn-close { background: none; border: none; font-size: 28px; font-weight: bold; color: var(--text-muted); cursor: pointer; padding: 0 10px; }
 
-    .btn-close {
-      background: none;
-      border: none;
-      font-size: 28px;
-      font-weight: bold;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 0 10px;
-    }
-
-    .form-group {
-      margin-bottom: 18px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-
-    .form-group label .required {
-      color: red;
-    }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 18px; font-weight: bold; margin-bottom: 6px; color: var(--text-main); }
+    .form-group label .required { color: red; }
 
     .form-control {
       width: 100%;
@@ -396,17 +332,8 @@
       color: var(--text-main);
     }
 
-    .form-control:focus {
-      outline: none;
-      border-color: var(--primary-color);
-      background-color: #FFFFFF;
-    }
-
-    .shipping-hint {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
+    .form-control:focus { outline: none; border-color: var(--primary-color); background-color: #FFFFFF; }
+    .shipping-hint { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
 
     .btn-submit {
       width: 100%;
@@ -421,14 +348,10 @@
       margin-top: 10px;
       box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
+    .btn-submit:active { background-color: var(--primary-dark); }
+    .btn-submit:disabled { background-color: #E2E8F0; color: #A0AEC0; border-color: #CBD5E0; cursor: not-allowed; }
 
-    .btn-submit:active {
-      background-color: var(--primary-dark);
-    }
-
-    /* ----------------------------------------------------
-       5. 訂購內容確認彈窗 (購物車確認)
-    ---------------------------------------------------- */
+    /* 5. 購物車確認清單 */
     .cart-review-list {
       max-height: 50vh;
       overflow-y: auto;
@@ -443,61 +366,13 @@
       flex-direction: column;
       gap: 8px;
     }
-
     .review-item:last-child { border-bottom: none; }
-
-    .review-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .review-item-name {
-      font-size: 16px;
-      font-weight: bold;
-      color: var(--text-main);
-      word-break: break-word;
-    }
-
-    .review-item-spec {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .review-item-subtotal {
-      font-size: 16px;
-      font-weight: bold;
-      color: var(--accent-price);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .review-item-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .btn-remove {
-      background: none;
-      border: none;
-      color: var(--accent-price);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 8px 10px;
-      text-decoration: underline;
-    }
-
-    .review-empty {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 15px;
-      padding: 30px 0;
-    }
+    .review-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .review-item-name { font-size: 16px; font-weight: bold; color: var(--text-main); word-break: break-word; }
+    .review-item-spec { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .review-item-subtotal { font-size: 16px; font-weight: bold; color: var(--accent-price); white-space: nowrap; flex-shrink: 0; }
+    .review-item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .btn-remove { background: none; border: none; color: var(--accent-price); font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 10px; text-decoration: underline; }
 
     .cart-review-total {
       display: flex;
@@ -512,17 +387,9 @@
       margin-top: 8px;
     }
 
-    .cart-review-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
+    .cart-review-actions { display: flex; gap: 10px; margin-top: 6px; }
     .cart-review-actions .btn-secondary,
-    .cart-review-actions .btn-submit {
-      flex: 1;
-      margin-top: 0;
-    }
+    .cart-review-actions .btn-submit { flex: 1; margin-top: 0; }
 
     .btn-secondary {
       background-color: #FFFFFF;
@@ -535,61 +402,22 @@
       cursor: pointer;
       margin-top: 10px;
     }
+    .btn-secondary:active { background-color: #EDF2F7; }
 
-    .line-share-note {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin: 14px 0 8px;
-      line-height: 1.5;
-    }
-
-    .line-share-textarea {
-      font-size: 13px;
-      line-height: 1.5;
-      resize: vertical;
-      white-space: pre-wrap;
-    }
-
-    .line-share-friend-section {
-      margin-bottom: 16px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
+    .line-share-note { font-size: 13px; color: var(--text-muted); margin: 14px 0 8px; line-height: 1.5; }
+    .line-share-textarea { font-size: 13px; line-height: 1.5; resize: vertical; white-space: pre-wrap; }
+    .line-share-friend-section { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
     .btn-line-friend {
-      display: block;
-      width: 100%;
-      box-sizing: border-box;
-      text-align: center;
-      text-decoration: none;
-      background-color: #FFFFFF;
-      color: var(--text-main);
-      border: 2px solid var(--border-color);
-      padding: 14px;
-      font-size: 16px;
-      font-weight: bold;
-      border-radius: 10px;
+      display: block; width: 100%; box-sizing: border-box; text-align: center; text-decoration: none;
+      background-color: #FFFFFF; color: var(--text-main); border: 2px solid var(--border-color);
+      padding: 14px; font-size: 16px; font-weight: bold; border-radius: 10px;
     }
-
-    .btn-line-friend:active {
-      background-color: #EDF2F7;
-    }
-
-    .btn-secondary:active {
-      background-color: #EDF2F7;
-    }
-
-    .btn-submit:disabled {
-      background-color: #E2E8F0;
-      color: #A0AEC0;
-      border-color: #CBD5E0;
-      cursor: not-allowed;
-    }
+    .btn-line-friend:active { background-color: #EDF2F7; }
   </style>
 </head>
 <body>
 
-  <!-- 頂部導覽區 (Header & 分類大 Tabs) -->
+  <!-- 頂部導覽區 -->
   <header class="top-header-container">
     <div class="header-title">
       生鮮 · 冷凍食品 訂購單
@@ -601,12 +429,11 @@
       <div class="data-status" id="dataStatus">正在載入品項資料...</div>
     </div>
     <nav class="tab-nav" id="tabContainer">
-      <!-- 導覽頁籤將由 JS 自動根據「分類」生成 -->
       <button class="tab-btn active">載入中...</button>
     </nav>
   </header>
 
-  <!-- 主內容區 (商品列表) -->
+  <!-- 主內容區 -->
   <main class="container">
     <div class="notice-card">
       <div><strong>運費規則：</strong>宅配滿 3,000 元免運費，未滿 3,000 元運費 200 元。</div>
@@ -628,43 +455,38 @@
     </button>
   </footer>
 
-  <!-- 訂購單內容與數量確認彈窗 Modal -->
+  <!-- 1. 購物車內容確認 Modal -->
   <div class="modal-overlay" id="cartReviewModal">
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title">確認訂購內容</div>
         <button class="btn-close" onclick="closeCartReviewModal()">&times;</button>
       </div>
-
       <div id="cartReviewList" class="cart-review-list"></div>
       <div class="cart-review-total" id="cartReviewTotal">小計: $0</div>
-
       <div class="cart-review-actions">
         <button type="button" class="btn-secondary" onclick="closeCartReviewModal()">返回修改</button>
-        <button type="button" class="btn-submit" id="btnConfirmCart" onclick="confirmCartAndProceed()">確認無誤，下一步填寫資料</button>
+        <button type="button" class="btn-submit" onclick="proceedToOrderForm()">下一步：填寫資料</button>
       </div>
     </div>
   </div>
 
-  <!-- 結帳填寫資料彈窗 Modal -->
+  <!-- 2. 結帳填寫資料 Modal -->
   <div class="modal-overlay" id="orderModal">
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title">填寫訂購人資訊</div>
         <button class="btn-close" onclick="closeOrderModal()">&times;</button>
       </div>
-
       <form id="orderForm" onsubmit="handleFormSubmit(event)">
         <div class="form-group">
           <label>姓名 <span class="required">*</span></label>
           <input type="text" id="custName" class="form-control" placeholder="請輸入姓名" required>
         </div>
-
         <div class="form-group">
           <label>電話 <span class="required">*</span></label>
           <input type="tel" id="custPhone" class="form-control" placeholder="例如：0912345678" required>
         </div>
-
         <div class="form-group">
           <label>取貨方式 <span class="required">*</span></label>
           <select id="deliveryMethod" class="form-control" required onchange="toggleAddressLabel()">
@@ -674,92 +496,389 @@
           </select>
           <div class="shipping-hint" id="shippingHint">宅配滿 3,000 元免運費，未滿 3,000 元運費 200 元。</div>
         </div>
-
         <div class="form-group" id="addressGroup">
           <label id="addressLabel">收件地址 <span class="required">*</span></label>
           <input type="text" id="custAddress" class="form-control" placeholder="請輸入完整地址或全家門市" required>
         </div>
-
         <div class="form-group">
           <label>備註事項</label>
           <textarea id="custNote" class="form-control" rows="2" placeholder="如有特殊需求請在此註明"></textarea>
         </div>
-
-        <button type="submit" class="btn-submit">確認送出（開啟 LINE）</button>
+        <div class="cart-review-actions">
+          <button type="button" class="btn-secondary" onclick="backToCartReview()">上一步</button>
+          <button type="submit" class="btn-submit" id="btnSubmitOrder">確認送出訂單</button>
+        </div>
       </form>
     </div>
   </div>
 
-  <!-- 傳送訂單至 LINE 彈窗 Modal -->
+  <!-- 3. 傳送訂單至 LINE Modal -->
   <div class="modal-overlay" id="lineShareModal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">傳送訂單給我們</div>
+        <div class="modal-title">訂單已成立！請傳送給我們</div>
         <button class="btn-close" onclick="closeLineShareModal()">&times;</button>
       </div>
-
       <div class="line-share-friend-section">
         <div class="line-share-note">還沒加入我們的 LINE 好友嗎？請先點此加入（帳號：@gym9092x）：</div>
         <a href="https://line.me/R/ti/p/@gym9092x" target="_blank" rel="noopener" class="btn-line-friend">加入 LINE 好友</a>
       </div>
-
-      <button type="button" class="btn-submit" id="btnOpenLine">開啟 LINE 傳送訂單</button>
-
-      <div class="line-share-note">開啟後請在聊天對象中選擇我們，即可將以下訂單內容傳送過來。若無法自動開啟，請複製下方訂單內容，手動貼到與我們的 LINE 對話：</div>
-
+      <button type="button" class="btn-submit" onclick="openLineShare()">開啟 LINE 傳送訂單</button>
+      <div class="line-share-note">開啟後請在聊天對象中選擇我們，即可將以下訂單內容傳送過來。若無法自動開啟，請複製下方訂單內容：</div>
       <textarea id="lineShareText" class="form-control line-share-textarea" rows="8" readonly></textarea>
-
-      <button type="button" class="btn-secondary" id="btnCopyLineText" onclick="copyLineShareText()">複製訂單內容</button>
+      <button type="button" class="btn-secondary" onclick="copyLineShareText()">複製訂單內容</button>
     </div>
   </div>
 
-<script>
-    // 1. 填入剛剛取得的 Web App 網址
+  <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzBBBsLHFIeAi1LwZ1-Mk0PZDrzSLKqUSOvjOiiC-xpK42NlHNSSzYm6lE9toNofqJZjw/exec';
 
-    document.getElementById('orderForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        // 生成訂單編號
-        const date = new Date();
-        const yyyy = date.getFullYear();
-        const mm = String(date.getMonth() + 1).padStart(2, '0');
-        const dd = String(date.getDate()).padStart(2, '0');
-        const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
-        const orderId = `ORD-${yyyy}${mm}${dd}-${rand}`;
+    let categoriesData = {};
+    let currentCategory = '';
+    let cart = {}; // { productKey: { name, spec, price, qty } }
+    let globalLineText = '';
 
-        // 收集資料 (需對應 GAS 後端的接收欄位)
-        const orderData = {
-            orderId: orderId,
-            orderTime: date.toISOString(),
-            name: document.getElementById('name').value,
-            phone: document.getElementById('phone').value,
-            deliveryMethod: '自取', 
-            address: '無',
-            items: [{ name: document.getElementById('items').value, spec: '單一規格', qty: 1, price: document.getElementById('total').value }],
-            subtotal: document.getElementById('total').value,
-            shippingFee: 0,
-            grandTotal: document.getElementById('total').value,
-            note: document.getElementById('note').value
-        };
-
-        // 寫入 Google 試算表
-        try {
-            await fetch(API_URL, {
-                method: 'POST',
-                mode: 'no-cors', // 處理跨域請求
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(orderData)
-            });
-        } catch (err) {
-            console.error('Database write failed');
-        }
-
-        // 轉發 LINE
-        const messageText = `【新訂單通知】\n訂單編號: ${orderId}\n姓名: ${orderData.name}\n電話: ${orderData.phone}\n商品: ${orderData.items[0].name}\n總金額: ${orderData.grandTotal}\n備註: ${orderData.note}`;
-        const lineUrl = `https://line.me/R/share?text=${encodeURIComponent(messageText)}`;
-        window.open(lineUrl, '_blank');
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchProducts();
     });
-</script>
+
+    async function fetchProducts() {
+      const statusEl = document.getElementById('dataStatus');
+      try {
+        const response = await fetch(API_URL);
+        const result = await response.json();
+        
+        if (result && typeof result === 'object' && Object.keys(result).length > 0) {
+          categoriesData = result;
+          statusEl.textContent = '線上品項同步中';
+          statusEl.className = 'data-status is-live';
+          initTabs();
+        } else {
+          throw new Error('格式錯誤');
+        }
+      } catch (err) {
+        statusEl.textContent = '使用離線預設備份';
+        statusEl.className = 'data-status is-fallback';
+        // 離線備份資料
+        categoriesData = {
+          "熱門肉品": [
+            { name: "優質雪花牛", spec: "300g±10%", price: 180 },
+            { name: "梅花豬肉片", spec: "300g±10%", price: 150 }
+          ]
+        };
+        initTabs();
+      }
+    }
+
+    function initTabs() {
+      const tabContainer = document.getElementById('tabContainer');
+      tabContainer.innerHTML = '';
+      const categories = Object.keys(categoriesData);
+      if (categories.length === 0) return;
+
+      currentCategory = categories[0];
+
+      categories.forEach((cat, index) => {
+        const btn = document.createElement('button');
+        btn.className = `tab-btn ${index === 0 ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentCategory = cat;
+          renderProducts();
+        };
+        tabContainer.appendChild(btn);
+      });
+
+      renderProducts();
+    }
+
+    function renderProducts() {
+      document.getElementById('loading').style.display = 'none';
+      const container = document.getElementById('productList');
+      container.innerHTML = '';
+
+      const products = categoriesData[currentCategory] || [];
+      if (products.length === 0) {
+        container.innerHTML = '<div class="loading-text">此分類目前無商品</div>';
+        return;
+      }
+
+      products.forEach((p, idx) => {
+        const key = `${currentCategory}_${p.name}_${p.spec}`;
+        const currentQty = cart[key] ? cart[key].qty : 0;
+
+        const itemEl = document.createElement('div');
+        itemEl.className = 'product-item';
+        itemEl.innerHTML = `
+          <div class="product-info">
+            <div class="product-name">${p.name}</div>
+            <div class="product-spec">${p.spec || '單一規格'}</div>
+            <div class="product-price">$${p.price}</div>
+          </div>
+          <div class="quantity-control">
+            <button class="btn-qty" onclick="updateQty('${key}', '${p.name}', '${p.spec || '單一規格'}', ${p.price}, -1)">-</button>
+            <div class="qty-display" id="qty_${key}">${currentQty}</div>
+            <button class="btn-qty" onclick="updateQty('${key}', '${p.name}', '${p.spec || '單一規格'}', ${p.price}, 1)">+</button>
+          </div>
+        `;
+        container.appendChild(itemEl);
+      });
+    }
+
+    function updateQty(key, name, spec, price, delta) {
+      if (!cart[key]) {
+        if (delta < 0) return;
+        cart[key] = { name, spec, price, qty: 0 };
+      }
+      cart[key].qty += delta;
+
+      if (cart[key].qty <= 0) {
+        delete cart[key];
+        const qtyEl = document.getElementById(`qty_${key}`);
+        if (qtyEl) qtyEl.textContent = 0;
+      } else {
+        const qtyEl = document.getElementById(`qty_${key}`);
+        if (qtyEl) qtyEl.textContent = cart[key].qty;
+      }
+
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      let totalCount = 0;
+      let totalPrice = 0;
+
+      for (let key in cart) {
+        totalCount += cart[key].qty;
+        totalPrice += cart[key].price * cart[key].qty;
+      }
+
+      document.getElementById('cartCount').textContent = `已選 ${totalCount} 件商品`;
+      document.getElementById('cartTotal').textContent = `小計: $${totalPrice}`;
+
+      const btnCheckout = document.getElementById('btnCheckout');
+      if (totalCount > 0) {
+        btnCheckout.removeAttribute('disabled');
+      } else {
+        btnCheckout.setAttribute('disabled', 'true');
+      }
+    }
+
+    // 購物車確認 Modal 控制
+    function openCartReviewModal() {
+      const listEl = document.getElementById('cartReviewList');
+      listEl.innerHTML = '';
+      let totalPrice = 0;
+
+      const keys = Object.keys(cart);
+      if (keys.length === 0) {
+        listEl.innerHTML = '<div class="review-empty">尚未選擇任何商品</div>';
+        return;
+      }
+
+      keys.forEach(key => {
+        const item = cart[key];
+        const subtotal = item.price * item.qty;
+        totalPrice += subtotal;
+
+        const row = document.createElement('div');
+        row.className = 'review-item';
+        row.innerHTML = `
+          <div class="review-item-top">
+            <div>
+              <div class="review-item-name">${item.name}</div>
+              <div class="review-item-spec">規格：${item.spec} / 單價：$${item.price}</div>
+            </div>
+            <div class="review-item-subtotal">$${subtotal}</div>
+          </div>
+          <div class="review-item-bottom">
+            <div>數量：<b>${item.qty}</b></div>
+            <button class="btn-remove" onclick="removeFromCart('${key}')">移除品項</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      document.getElementById('cartReviewTotal').textContent = `小計: $${totalPrice}`;
+      document.getElementById('cartReviewModal').classList.add('active');
+    }
+
+    function closeCartReviewModal() {
+      document.getElementById('cartReviewModal').classList.remove('active');
+    }
+
+    function removeFromCart(key) {
+      delete cart[key];
+      const qtyEl = document.getElementById(`qty_${key}`);
+      if (qtyEl) qtyEl.textContent = 0;
+      updateCartBar();
+      openCartReviewModal(); // 重新整理彈窗
+    }
+
+    function proceedToOrderForm() {
+      closeCartReviewModal();
+      document.getElementById('orderModal').classList.add('active');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.remove('active');
+    }
+
+    function backToCartReview() {
+      closeOrderModal();
+      openCartReviewModal();
+    }
+
+    function toggleAddressLabel() {
+      const method = document.getElementById('deliveryMethod').value;
+      const label = document.getElementById('addressLabel');
+      const hint = document.getElementById('shippingHint');
+      const addressGroup = document.getElementById('addressGroup');
+
+      if (method === '宅配') {
+        addressGroup.style.display = 'block';
+        label.innerHTML = '收件地址 <span class="required">*</span>';
+        hint.textContent = '宅配滿 3,000 元免運費，未滿 3,000 元運費 200 元。';
+        document.getElementById('custAddress').setAttribute('required', 'true');
+      } else if (method === '全家店到店') {
+        addressGroup.style.display = 'block';
+        label.innerHTML = '全家店舖名稱 / 店號 <span class="required">*</span>';
+        hint.textContent = '全家店到店滿 1,500 元免運費，未滿 1,500 元運費 99 元。';
+        document.getElementById('custAddress').setAttribute('required', 'true');
+      } else {
+        addressGroup.style.display = 'none';
+        hint.textContent = '新北市新莊區現場自取免運費。';
+        document.getElementById('custAddress').removeAttribute('required');
+      }
+    }
+
+    // 表單送出與寫入 Google 試算表
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSubmitOrder');
+      btn.textContent = '正在寫入資料庫...';
+      btn.setAttribute('disabled', 'true');
+
+      // 產生訂單編號
+      const date = new Date();
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const dd = String(date.getDate()).padStart(2, '0');
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const orderId = `ORD-${yyyy}${mm}${dd}-${rand}`;
+
+      const name = document.getElementById('custName').value;
+      const phone = document.getElementById('custPhone').value;
+      const deliveryMethod = document.getElementById('deliveryMethod').value;
+      const address = deliveryMethod === '自取' ? '現場自取' : document.getElementById('custAddress').value;
+      const note = document.getElementById('custNote').value || '無';
+
+      // 計算總金額與整理明細
+      let subtotal = 0;
+      let itemsArray = [];
+      let itemsTextList = [];
+
+      for (let key in cart) {
+        const item = cart[key];
+        const itemSub = item.price * item.qty;
+        subtotal += itemSub;
+        itemsArray.push({
+          name: item.name,
+          spec: item.spec,
+          qty: item.qty,
+          price: item.price
+        });
+        itemsTextList.push(`- ${item.name} (${item.spec}) x${item.qty} = $${itemSub}`);
+      }
+
+      // 計算運費
+      let shippingFee = 0;
+      if (deliveryMethod === '宅配' && subtotal < 3000) shippingFee = 200;
+      if (deliveryMethod === '全家店到店' && subtotal < 1500) shippingFee = 99;
+      const grandTotal = subtotal + shippingFee;
+
+      const orderData = {
+        orderId: orderId,
+        orderTime: date.toISOString(),
+        name: name,
+        phone: phone,
+        deliveryMethod: deliveryMethod,
+        address: address,
+        items: itemsArray,
+        subtotal: subtotal,
+        shippingFee: shippingFee,
+        grandTotal: grandTotal,
+        note: note
+      };
+
+      // 1. 寫入 Google 試算表
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
+      } catch (err) {
+        console.error('Database write failed', err);
+      }
+
+      // 2. 組合 LINE 傳送文字
+      globalLineText = `【新訂單通知】\n` +
+        `訂單編號：${orderId}\n` +
+        `訂購時間：${date.toLocaleString()}\n` +
+        `--------------------\n` +
+        `姓名：${name}\n` +
+        `電話：${phone}\n` +
+        `取貨方式：${deliveryMethod}\n` +
+        `收件資訊：${address}\n` +
+        `--------------------\n` +
+        `【商品明細】\n${itemsTextList.join('\n')}\n` +
+        `--------------------\n` +
+        `商品小計：$${subtotal}\n` +
+        `運費：$${shippingFee}\n` +
+        `總金額：$${grandTotal}\n` +
+        `備註：${note}`;
+
+      document.getElementById('lineShareText').value = globalLineText;
+
+      // 恢復按鈕狀態
+      btn.textContent = '確認送出訂單';
+      btn.removeAttribute('disabled');
+
+      // 關閉填寫表單 Modal，開啟 LINE 傳送 Modal
+      closeOrderModal();
+      document.getElementById('lineShareModal').classList.add('active');
+    }
+
+    function openLineShare() {
+      const lineUrl = `https://line.me/R/share?text=${encodeURIComponent(globalLineText)}`;
+      window.open(lineUrl, '_blank');
+    }
+
+    function copyLineShareText() {
+      const textarea = document.getElementById('lineShareText');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        navigator.clipboard.writeText(textarea.value);
+        alert('訂單內容已複製成功！您可以直接貼到 LINE 聊天室與我們對話。');
+      } catch (err) {
+        document.execCommand('copy');
+        alert('複製成功！');
+      }
+    }
+
+    function closeLineShareModal() {
+      document.getElementById('lineShareModal').classList.remove('active');
+      // 清空購物車與表單
+      cart = {};
+      updateCartBar();
+      document.getElementById('orderForm').reset();
+    }
+  </script>
 </body>
 </html>
