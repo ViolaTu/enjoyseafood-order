@@ -1,0 +1,756 @@
+<title>生鮮冷凍食品訂購單</title>
+<style>
+  :root {
+    --brand-blue: #0072ce;
+    --brand-blue-deep: #00589e;
+    --ink-on-blue: #ffffff;
+    --ink-on-blue-muted: rgba(255, 255, 255, 0.82);
+    --surface: #ffffff;
+    --surface-alt: #eef4fb;
+    --ink: #10202f;
+    --ink-muted: #55636f;
+    --ink-faint: #8993a1;
+    --accent: #0072ce;
+    --accent-soft: #e2effb;
+    --gold: #b5791f;
+    --gold-soft: #f2e3c6;
+    --line: #e2e8ee;
+    --shadow: 0 10px 30px rgba(0, 45, 90, 0.16);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--brand-blue);
+    color: var(--ink-on-blue);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    padding-bottom: 96px;
+  }
+
+  .display {
+    font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+  }
+
+  a { color: var(--ink-on-blue); }
+
+  /* ---- Header ---- */
+  .masthead {
+    padding: 40px 20px 28px;
+  }
+
+  .masthead-inner {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 38px);
+    margin: 0 0 8px;
+    text-wrap: balance;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--ink-on-blue);
+  }
+
+  .masthead p.sub {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--ink-on-blue-muted);
+    max-width: 60ch;
+  }
+
+  .masthead-meta {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    font-size: 13px;
+  }
+
+  .masthead-meta div { color: var(--ink-on-blue-muted); }
+  .masthead-meta b { font-weight: 600; color: var(--ink-on-blue); }
+
+  .data-status {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--ink-on-blue-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+  }
+
+  .data-status.is-live::before,
+  .data-status.is-fallback::before,
+  .data-status.is-loading::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+
+  .data-status.is-live { color: #b9f3c9; }
+  .data-status.is-fallback { color: #ffd88a; }
+  .data-status.is-loading { color: var(--ink-on-blue-muted); }
+
+  /* ---- Notice banner ---- */
+  .notice {
+    max-width: 860px;
+    margin: 4px auto 0;
+    padding: 0 20px;
+  }
+
+  .notice-card {
+    background: var(--surface);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 16px 20px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    display: grid;
+    gap: 6px;
+  }
+
+  .notice-card strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- Main sheet ---- */
+  main {
+    max-width: 860px;
+    margin: 20px auto 0;
+    padding: 0 20px;
+  }
+
+  .sheet {
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 8px 24px 20px;
+  }
+
+  .category {
+    padding-top: 26px;
+  }
+
+  .category-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .category-head h2 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+
+  .category-count {
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .item-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .item-row:last-child { border-bottom: none; }
+
+  .item-name {
+    font-weight: 600;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+
+  .item-spec {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+
+  .item-price {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--gold);
+    font-size: 14.5px;
+    white-space: nowrap;
+    justify-self: end;
+    min-width: 64px;
+    text-align: right;
+  }
+
+  .qty-stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-alt);
+  }
+
+  .qty-stepper button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    width: 28px;
+    height: 30px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qty-stepper button:hover { background: var(--accent-soft); }
+  .qty-stepper button:focus-visible,
+  .toggle-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .qty-stepper input {
+    width: 34px;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    padding: 0;
+    -moz-appearance: textfield;
+  }
+
+  .qty-stepper input::-webkit-outer-spin-button,
+  .qty-stepper input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .item-row.has-qty {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding-left: 10px;
+    padding-right: 6px;
+  }
+
+  /* ---- Footer info ---- */
+  .footer-info {
+    margin-top: 22px;
+    padding-top: 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffd166;
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .footer-info strong {
+    color: #ffffff;
+  }
+
+  /* ---- Sticky order bar ---- */
+  .order-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 20px rgba(0, 45, 90, 0.12);
+    padding: 12px 20px;
+    z-index: 20;
+  }
+
+  .order-bar-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .order-bar-count {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .order-bar-count b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .order-bar-total {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--brand-blue-deep);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .order-bar-total small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-faint);
+  }
+
+  .order-bar-hint {
+    font-size: 12px;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+
+  .toggle-summary {
+    appearance: none;
+    border: 1px solid var(--accent);
+    color: var(--brand-blue-deep);
+    background: transparent;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .toggle-summary:hover { background: var(--accent-soft); }
+
+  /* ---- Summary drawer ---- */
+  .summary-drawer {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 20, 38, 0.5);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 30;
+  }
+
+  .summary-drawer.open { display: flex; }
+
+  .summary-sheet {
+    background: var(--surface);
+    width: 100%;
+    max-width: 620px;
+    max-height: 78vh;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 22px 24px;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+
+  .summary-sheet h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    color: var(--ink);
+  }
+
+  .summary-sheet .empty {
+    color: var(--ink-faint);
+    font-size: 13.5px;
+    padding: 20px 0;
+  }
+
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .summary-line .qty-price { color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .summary-total-row {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 14px;
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .summary-close {
+    display: block;
+    margin: 16px auto 0;
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    .item-row { grid-template-columns: 1fr auto; }
+    .item-price { grid-row: 2; justify-self: start; text-align: left; }
+    .qty-stepper { grid-row: 1; }
+  }
+</style>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <h1 class="display">生鮮 · 冷凍食品 訂購單</h1>
+    <p class="sub">點選各品項的數量，畫面下方會即時計算小計。確認品項後，請透過電話或 LINE 完成下單。</p>
+    <div class="masthead-meta">
+      <div>業務代表：<b>賴怡君</b></div>
+      <div>訂購電話：<b>0955-645-761 / 0909-547-528</b></div>
+      <div>LINE：<b>0909547528</b></div>
+      <div>自取點：<b>新北市新莊區</b></div>
+    </div>
+    <div class="data-status is-loading" id="dataStatus">正在載入品項資料...</div>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="notice-card">
+    <div><strong>運費規則：</strong>宅配滿 3,000 元免運費，未滿 3,000 元運費 200 元。</div>
+    <div><strong>全家店到店：</strong>滿 1,500 元免運費，未滿 1,500 元運費 99 元。</div>
+    <div>另有多項大包裝肉品、火鍋料，歡迎詢問。</div>
+  </div>
+</div>
+
+<main>
+  <div class="sheet" id="catalog"></div>
+  <div class="footer-info">
+    <strong>訂購方式：</strong>請於下方確認清單後，撥打訂購電話或加 LINE 告知品項與數量，並提供訂購人姓名、聯絡電話與收件地址。
+  </div>
+</main>
+
+<div class="order-bar">
+  <div class="order-bar-inner">
+    <div>
+      <div class="order-bar-count">已選 <b id="itemCount">0</b> 項品項</div>
+      <div class="order-bar-hint" id="shippingHint"></div>
+    </div>
+    <div class="order-bar-total">NT$ <span id="totalAmount">0</span> <small>小計</small></div>
+    <button class="toggle-summary" id="openSummary">查看清單</button>
+  </div>
+</div>
+
+<div class="summary-drawer" id="summaryDrawer">
+  <div class="summary-sheet">
+    <h3 class="display">訂購清單</h3>
+    <div id="summaryBody"></div>
+    <button class="summary-close" id="closeSummary">關閉</button>
+  </div>
+</div>
+
+<script>
+  // ---- Google Sheets 即時售價來源 ----
+  // 部署 Apps Script 後，將網頁應用程式網址貼在這裡即可啟用即時同步。
+  // 注意：若此頁面是透過 Claude Artifact 連結開啟，瀏覽器沙盒的安全政策（CSP）
+  // 會擋下對外部網址的 fetch 請求，因此即時同步只有在將本檔案自行架設到
+  // 其他網頁空間（自有主機、GitHub Pages、Google Sites 等）時才會生效；
+  // 在 Artifact 連結中會自動改用下方的備用資料呈現，不會出現錯誤畫面。
+  const API_URL = "https://script.google.com/macros/s/AKfycbzBBBsLHFIeAi1LwZ1-Mk0PZDrzSLKqUSOvjOiiC-xpK42NlHNSSzYm6lE9toNofqJZjw/exec";
+
+  const FALLBACK_CATALOG = [
+    { category: "海鮮類", items: [
+      ["藍鑽蝦(30/40)", "1公斤/盒", 440],
+      ["中南美白蝦(20/30)", "600克/盒", 190],
+      ["鱈魚(大比目魚)切片", "400克/片", 260],
+      ["智利鮭魚切片", "300克/片", 145],
+      ["鮭魚菲力切塊", "200/300克", 125],
+      ["鮭魚碎肉", "1公斤/包", 220],
+      ["虱目魚肚", "160克/片", 100],
+      ["薄鹽挪威鯖魚", "180/200克", 80],
+      ["金目鱸魚片", "300/400克", 110],
+      ["藍鑽蝦仁30/40", "150克＊3包", 460],
+      ["煙燻鮭魚", "1公斤/包", 800],
+      ["煙燻鮭魚", "100克/包", 140],
+      ["鯛魚腹片 5片", "450克/包", 155],
+      ["生食級干貝 4S", "1公斤/包", 1650],
+      ["生凍小捲 2排", "約300克", 115],
+      ["小花枝60/80", "1公斤/包", 220],
+      ["日本生食級碎干貝", "1公斤/包", 1380],
+      ["冷凍帶殼鮑魚", "1公斤/包", 350]
+    ]},
+    { category: "湯品", items: [
+      ["品元堂珍品佛跳牆", "2公斤/盒", 280],
+      ["品元堂極品海鮮煲", "2公斤/盒", 280],
+      ["品元堂鹿茸烏骨雞", "2.2公斤/盒", 300],
+      ["品元堂開運人蔘雞", "2.2公斤/盒", 300],
+      ["品元堂魷魚螺肉蒜", "2公斤/盒", 300],
+      ["品元堂酸菜軟骨湯", "1.2公斤/盒", 190],
+      ["南高雄羊肉爐", "1.1公斤/包", 130],
+      ["品元堂麻辣藤椒牛三寶", "700克/盒", 140],
+      ["紅龍牛肉湯", "含湯450克/包", 75]
+    ]},
+    { category: "解凍即食", items: [
+      ["明太子風味泡菜", "500克/包", 130],
+      ["品元堂日光地瓜", "1公斤/包", 135],
+      ["涼拌毛豆莢", "1公斤/包", 135],
+      ["原味毛豆莢", "1公斤/包", 90],
+      ["瓜瓜園冰烤地瓜", "1公斤/包", 135],
+      ["蓮藕切片", "850克/包", 100],
+      ["張酥酥辣味/原味鳳爪", "600克/包", 200],
+      ["溫泉蛋", "10粒", 140]
+    ]},
+    { category: "冷凍蔬菜", items: [
+      ["冷凍青花菜", "1公斤/包", 55],
+      ["冷凍紅蘿蔔丁", "1公斤/包", 50],
+      ["冷凍玉米粒", "1公斤/包", 80],
+      ["冷凍南瓜塊", "1公斤/包", 120],
+      ["冷凍毛豆仁", "1公斤/包", 145],
+      ["冷凍玉米筍", "1公斤/包", 130],
+      ["冷凍菠菜", "1公斤/包", 90],
+      ["冷凍秋葵", "1公斤/包", 140],
+      ["冷凍馬鈴薯丁", "1公斤/包", 65]
+    ]},
+    { category: "其他", items: [
+      ["品元堂飛魚卵/墨魚香腸 (5條)", "300克/包", 170],
+      ["品元堂炭烤肋排", "700克/包", 230],
+      ["品元堂港式蘿蔔糕", "1.1公斤/包", 90],
+      ["津谷滷大腸", "1公斤/包", 280],
+      ["紅龍檸檬雞柳條", "1公斤/包", 170],
+      ["紅龍雞塊", "1公斤/包", 170],
+      ["紅龍炸豬排", "1公斤/包", 260],
+      ["麥肯 洋蔥圈", "2LB/包", 250],
+      ["迷你銀絲卷", "40克*50粒", 260],
+      ["小芋香包", "30克*40粒", 250],
+      ["小奶皇包", "30克*40粒", 250],
+      ["小鬍子千層三星蔥餅 5片", "600克/包", 120],
+      ["品元堂青蔥抓餅", "1.4公斤", 130],
+      ["巧克力布朗尼", "1公斤/包", 550],
+      ["瓜瓜園 紫金/黃金 QQ球", "1.8公斤/包", 230],
+      ["千張月亮蝦餅", "110克/包", 47],
+      ["香雞城小肉豆", "1公斤/包", 270],
+      ["小美樂魷魚酥", "500克/包", 190],
+      ["小美樂香酥雞塊", "500克/包", 190],
+      ["小美樂土魠魚塊", "1公斤/包", 330],
+      ["御炸蝦球", "500克/包", 250],
+      ["綠野農莊鹹酥雞", "1公斤/包", 300],
+      ["卜蜂 大熱狗", "1包10條", 130],
+      ["裹粉大熱狗", "10支/包", 150],
+      ["台畜帶骨德式香腸（10入）", "750克/包", 260],
+      ["富統 德國香腸", "20條/包", 255],
+      ["富統 培根", "1公斤/包", 240],
+      ["富統 紹興酒香腸", "1公斤/包", 340],
+      ["藍鑽蝦水餃（24粒）", "624克/盒", 270],
+      ["鮮肉熟水餃-奇美", "3公斤/包", 350],
+      ["宏裕行-花枝漿/花枝蝦漿", "1斤/包", 345],
+      ["宏裕行-墨魚漿", "1斤/包", 345],
+      ["品元堂花枝漿", "150克/包", 65],
+      ["手工蛋餃", "1公斤/包", 210],
+      ["捷香鑫鑫腸", "1公斤/包", 190],
+      ["川島竹輪", "560克/包", 120],
+      ["貴妃蝦滑", "120克/包", 90],
+      ["魚卵貴妃蝦滑", "120克/包", 75],
+      ["鮮Q雞肉丸", "1公斤/包", 200],
+      ["韓濟魚板串", "640克/包", 250],
+      ["讚岐烏龍麵", "240克*5片(包)", 130],
+      ["王子麵 (滷味用)", "40包/箱", 210],
+      ["美國板腱牛排", "1公斤", 520],
+      ["美國板腱燒肉片", "500克", 290],
+      ["台灣梅花豬火鍋片", "500克", 190],
+      ["美國單骨帶骨牛小排", "250克", 210],
+      ["美國牛五花肉片", "500克", 190]
+    ]}
+  ];
+
+  let uid = 0;
+  const state = new Map();
+  const catalogEl = document.getElementById("catalog");
+  const dataStatusEl = document.getElementById("dataStatus");
+
+  function renderCatalog(catalog) {
+    uid = 0;
+    state.clear();
+    catalogEl.innerHTML = "";
+
+    catalog.forEach(group => {
+      const section = document.createElement("section");
+      section.className = "category";
+
+      const head = document.createElement("div");
+      head.className = "category-head";
+      head.innerHTML = `<h2 class="display">${group.category}</h2><span class="category-count">${group.items.length} 項</span>`;
+      section.appendChild(head);
+
+      const list = document.createElement("div");
+      list.className = "item-list";
+
+      group.items.forEach(([name, spec, price]) => {
+        const id = "item-" + (uid++);
+        state.set(id, { name, spec, price, qty: 0 });
+
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.id = "row-" + id;
+        row.innerHTML = `
+          <div>
+            <div class="item-name">${name}</div>
+            <div class="item-spec">${spec}</div>
+          </div>
+          <div class="item-price">NT$ ${price.toLocaleString()}</div>
+          <div class="qty-stepper">
+            <button type="button" data-action="dec" data-id="${id}" aria-label="減少數量">－</button>
+            <input type="number" min="0" step="1" value="0" data-id="${id}" aria-label="${name} 數量" />
+            <button type="button" data-action="inc" data-id="${id}" aria-label="增加數量">＋</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      section.appendChild(list);
+      catalogEl.appendChild(section);
+    });
+
+    recalc();
+  }
+
+  function groupByCategory(items) {
+    const map = new Map();
+    items.forEach(({ category, name, spec, price }) => {
+      const cat = category || "其他";
+      if (!map.has(cat)) map.set(cat, []);
+      map.get(cat).push([name, spec, Number(price) || 0]);
+    });
+    return [...map.entries()].map(([category, items]) => ({ category, items }));
+  }
+
+  async function loadCatalog() {
+    const placeholder = "YOUR_GOOGLE_APPS_SCRIPT_URL";
+    if (!API_URL || API_URL === placeholder) {
+      dataStatusEl.className = "data-status is-fallback";
+      dataStatusEl.textContent = "顯示預設品項資料（尚未設定即時售價來源）";
+      renderCatalog(FALLBACK_CATALOG);
+      return;
+    }
+
+    dataStatusEl.className = "data-status is-loading";
+    dataStatusEl.textContent = "正在讀取最新售價...";
+
+    try {
+      const res = await fetch(API_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (!data || !Array.isArray(data.items)) throw new Error("資料格式錯誤");
+
+      dataStatusEl.className = "data-status is-live";
+      dataStatusEl.textContent = data.updatedAt
+        ? `已同步最新售價（${new Date(data.updatedAt).toLocaleString("zh-TW")}）`
+        : "已同步最新售價";
+      renderCatalog(groupByCategory(data.items));
+    } catch (err) {
+      console.error("讀取即時售價失敗，改用預設資料：", err);
+      dataStatusEl.className = "data-status is-fallback";
+      dataStatusEl.textContent = "無法連線至即時售價，顯示預設品項資料";
+      renderCatalog(FALLBACK_CATALOG);
+    }
+  }
+
+  const itemCountEl = document.getElementById("itemCount");
+  const totalAmountEl = document.getElementById("totalAmount");
+  const shippingHintEl = document.getElementById("shippingHint");
+  const summaryBody = document.getElementById("summaryBody");
+
+  function recalc() {
+    let count = 0;
+    let total = 0;
+    state.forEach(entry => {
+      if (entry.qty > 0) {
+        count += entry.qty;
+        total += entry.qty * entry.price;
+      }
+    });
+
+    itemCountEl.textContent = count;
+    totalAmountEl.textContent = total.toLocaleString();
+
+    if (total === 0) {
+      shippingHintEl.textContent = "";
+    } else if (total >= 3000) {
+      shippingHintEl.textContent = "已達宅配免運門檻";
+    } else {
+      shippingHintEl.textContent = `再訂 NT$ ${(3000 - total).toLocaleString()} 宅配免運`;
+    }
+
+    renderSummary(total);
+  }
+
+  function renderSummary(total) {
+    const selected = [...state.entries()].filter(([, e]) => e.qty > 0);
+    if (selected.length === 0) {
+      summaryBody.innerHTML = `<div class="empty">尚未選擇任何品項，請於清單中點選數量。</div>`;
+      return;
+    }
+    let html = "";
+    selected.forEach(([, e]) => {
+      html += `
+        <div class="summary-line">
+          <span class="name">${e.name} <span style="color:var(--ink-faint); font-weight:400;">${e.spec}</span></span>
+          <span class="qty-price">${e.qty} × ${e.price.toLocaleString()} = NT$ ${(e.qty * e.price).toLocaleString()}</span>
+        </div>
+      `;
+    });
+    html += `<div class="summary-total-row"><span>小計</span><span>NT$ ${total.toLocaleString()}</span></div>`;
+    summaryBody.innerHTML = html;
+  }
+
+  catalogEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const entry = state.get(id);
+    const delta = btn.dataset.action === "inc" ? 1 : -1;
+    entry.qty = Math.max(0, entry.qty + delta);
+    const input = document.querySelector(`input[data-id="${id}"]`);
+    input.value = entry.qty;
+    document.getElementById("row-" + id).classList.toggle("has-qty", entry.qty > 0);
+    recalc();
+  });
+
+  catalogEl.addEventListener("input", (e) => {
+    const input = e.target.closest("input[data-id]");
+    if (!input) return;
+    const id = input.dataset.id;
+    const entry = state.get(id);
+    let val = parseInt(input.value, 10);
+    if (isNaN(val) || val < 0) val = 0;
+    entry.qty = val;
+    input.value = val;
+    document.getElementById("row-" + id).classList.toggle("has-qty", entry.qty > 0);
+    recalc();
+  });
+
+  const drawer = document.getElementById("summaryDrawer");
+  document.getElementById("openSummary").addEventListener("click", () => drawer.classList.add("open"));
+  document.getElementById("closeSummary").addEventListener("click", () => drawer.classList.remove("open"));
+  drawer.addEventListener("click", (e) => { if (e.target === drawer) drawer.classList.remove("open"); });
+
+  loadCatalog();
+</script>
